@@ -10,7 +10,7 @@ An unofficial iOS fork of [VoidLink](https://github.com/The-Fried-Fish/VoidLink-
 2. Select **VoidLink Sideload**, sign it with your certificate and provisioning profile, then install it.
 3. Connect your iPhone or iPad to the same network as your Sunshine PC. If your PC doesn’t appear automatically, add its local IP address.
 
-The source URL becomes available once the first public release is published. Builds are unsigned; there are no signing credentials in the repository.
+The source URL always points to the latest public release. Builds are unsigned; there are no signing credentials in the repository.
 
 ## What’s different in this fork
 
