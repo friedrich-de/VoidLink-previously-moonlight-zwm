@@ -51,7 +51,8 @@ if [[ -f "$scratch/sdl-build/include/SDL_config.h" ]]; then
 fi
 
 cmake -S "$scratch/Opus" -B "$scratch/opus-build" "${ios_cmake[@]}" \
-  -DBUILD_SHARED_LIBS=OFF -DOPUS_BUILD_TESTING=OFF -DOPUS_BUILD_PROGRAMS=OFF
+  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_SHARED_LIBS=OFF \
+  -DOPUS_BUILD_TESTING=OFF -DOPUS_BUILD_PROGRAMS=OFF
 cmake --build "$scratch/opus-build" --config Release --target opus --parallel "$jobs"
 mkdir -p libs/opus/lib/iOS
 opus_archive="$(find "$scratch/opus-build" -name libopus.a -type f)"
