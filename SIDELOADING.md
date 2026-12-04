@@ -1,0 +1,10 @@
+# Unsigned iOS builds for Feather
+
+This unofficial package builds the public **VoidLink iOS** source from **Integration**, not the repository's README branch or an App Store binary. Initial upstream base: [4d49b495964d](https://github.com/The-Fried-Fish/VoidLink-previously-moonlight-zwm/commit/4d49b495964ddb59e5ea3f163852dac94fca389d).
+
+1. Fork the upstream repository with **Copy the default branch only** unchecked. In your fork, enable GitHub Actions and set the default branch to **Integration** so manual workflow dispatch is available.
+2. Apply this commit on **Integration**. That push runs **VoidLink unsigned IPA**. You can also run it from Actions. Download **voidlink-unsigned** from a successful run. It contains the IPA and checksum, plus the feed that would be used for a release.
+3. Before redistributing a release, verify and supply a public HTTPS link to the matching sources and patches for the native dependencies. In particular, see `Integrations/EasyTier/Artifacts/manifest.json`: the embedded EasyTier library was built from a patched commit and the integration directory alone does not include that patched Rust tree. The workflow checks link reachability, not source completeness. Once you have the matching source, dispatch the build with **publish** checked and provide the link. Releases are tied to the exact build commit and attach the IPA, feed, icon and checksums before going live.
+4. After the first successful publication, add `https://github.com/OWNER/REPO/releases/latest/download/feather.json` in Feather under **Sources**. For a build that has not been published, import the IPA directly. This IPA has no Apple provisioning profile or distribution signature: sign in Feather using your own valid certificate and profile before installing.
+
+The fork uses the distinct bundle ID `de.friedrich.voidlink.sideload` so it does not target the App Store install. Its version includes the Actions run number and attempt so Feather can distinguish updates. The app code and bundled dependencies retain their upstream licensing. This pipeline does not modify the shipping App Store app or include an Apple signing key.

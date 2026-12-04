@@ -16,3 +16,6 @@ build-home/
 README.md
 
 /AGENTS.md
+
+# Local output from the fork's IPA and Feather source build.
+/dist/

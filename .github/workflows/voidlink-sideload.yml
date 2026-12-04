@@ -1,0 +1,72 @@
+name: VoidLink unsigned IPA
+on:
+  push:
+    branches: [Integration]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the unsigned IPA and Feather source to GitHub Releases
+        type: boolean
+        default: false
+      dependency_source:
+        description: HTTPS link to the matching source and patches for bundled native libraries
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voidlink-unsigned-ipa
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/Integration'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Build unsigned iOS package and generate Feather source
+        run: bash BuildScripts/build-unsigned-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voidlink-unsigned
+          path: dist/
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: voidlink-unsigned
+          path: dist
+      - name: Publish completed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPENDENCY_SOURCE: ${{ inputs.dependency_source }}
+        run: |
+          set -euo pipefail
+          [[ "$DEPENDENCY_SOURCE" =~ ^https://[^[:space:]]+$ ]] || {
+            echo "Supply a public HTTPS source URL for the native libraries and patches before publishing." >&2
+            exit 1
+          }
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 40 -o /dev/null "$DEPENDENCY_SOURCE"
+          (cd dist && sha256sum --check SHA256SUMS)
+          tag="sideload-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          printf 'Unofficial unsigned build from Integration at %s. Sign with your own valid certificate in Feather before installation.\n\nApp source and build scripts: %s/%s/tree/%s\n\nCorresponding dependency source: %s\n' \
+            "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$DEPENDENCY_SOURCE" > release-notes.txt
+          gh release create "$tag" dist/VoidLink.ipa dist/feather.json dist/icon.png dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "VoidLink Sideload ${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" --notes-file release-notes.txt
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          curl -fsSL --retry 5 --retry-all-errors --proto '=https' --proto-redir '=https' \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/feather.json" -o live-feather.json
+          cmp dist/feather.json live-feather.json
