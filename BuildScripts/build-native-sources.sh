@@ -33,7 +33,11 @@ ff="$scratch/FFmpeg"
 for lib in libavcodec libavformat libavutil; do
   mkdir -p "libs/FFmpeg/lib/iOS" "libs/FFmpeg/include/$lib"
   cp "$ff/$lib/$lib.a" "libs/FFmpeg/lib/iOS/"
-  cp "$ff/$lib/"*.h "libs/FFmpeg/include/$lib/"
+  # Keep the app's header inventory: FFmpeg's private opus.h otherwise
+  # shadows the audio codec's public opus.h on recursive header search paths.
+  for header in "libs/FFmpeg/include/$lib/"*.h; do
+    cp "$ff/$lib/${header##*/}" "$header"
+  done
 done
 
 # VoidLink only uses SDL for playback. Keep CoreAudio and its iOS session support.
