@@ -1,0 +1,4 @@
+FFmpeg https://github.com/FFmpeg/FFmpeg.git 3f890fbfd9014843c51408c8f7ab3ba4aef7d354
+SDL2 https://github.com/libsdl-org/SDL.git 5d249570393f7a37e037abf22cd6012a4cc56a71
+Opus https://github.com/xiph/opus.git 82ac57d9f1aaf575800cf17373348e45b7ce6c0d
+OpenSSL https://github.com/openssl/openssl.git 938b2b47eb2a7c2d12fd0f23aa14b560249883ca

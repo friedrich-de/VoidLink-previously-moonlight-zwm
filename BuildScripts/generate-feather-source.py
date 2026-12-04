@@ -19,6 +19,20 @@ with zipfile.ZipFile(ipa) as archive:
     root = "Payload/VoidLink.app/"
     info = plistlib.loads(archive.read(root + "Info.plist"))
     assert root + info["CFBundleExecutable"] in names, "missing app executable"
+    for name in names:
+        if name.endswith("/"):
+            continue
+        assert not any(term in name.lower() for term in ("easytierpayload", "/openssl.framework/")), name
+        with archive.open(name) as entry:
+            magic = entry.read(8)
+        if magic[:4] in (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xfe\xed\xfa\xcf",
+                         b"\xfe\xed\xfa\xce", b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf") or magic == b"!<arch>\n":
+            allowed = name == root + info["CFBundleExecutable"] or re.fullmatch(
+                re.escape(root) + r"Frameworks/libswift_[A-Za-z0-9]+\.dylib", name
+            )
+            assert allowed, f"Unexpected native executable in IPA: {name}"
+    assert root + "ThirdPartyNotices/native-sources.tsv" in names, "missing corresponding source references"
+
     assert info["CFBundleIdentifier"] == expected_bundle, "wrong app identifier"
     assert "iPhoneOS" in info["CFBundleSupportedPlatforms"], "not an iOS device build"
     assert re.fullmatch(r"\d+\.\d+\.\d+", info["CFBundleShortVersionString"])
@@ -33,7 +47,7 @@ version = {
     "minOSVersion": info["MinimumOSVersion"],
     "downloadURL": f"{assets}/VoidLink.ipa",
     "size": ipa.stat().st_size,
-    "localizedDescription": f"Unsigned build of Integration at {revision[:12]}. Sign in Feather before installing.",
+    "localizedDescription": f"Unsigned build of Integration at {revision[:12]}. No EasyTier; native libraries built from pinned source. Sign with Feather before installing.",
 }
 feed = {
     "name": "VoidLink Sideload",
@@ -45,7 +59,7 @@ feed = {
         "bundleIdentifier": expected_bundle,
         "developerName": "The Fried Fish and VoidLink contributors",
         "subtitle": "Unofficial build from Integration",
-        "localizedDescription": "Open-source Sunshine / Moonlight streaming client. This package is unsigned.",
+        "localizedDescription": "Open-source Sunshine / Moonlight streaming client. This unsigned fork build omits EasyTier and compiles native libraries from source.",
         "iconURL": icon,
         "versions": [version],
         "version": version["version"],

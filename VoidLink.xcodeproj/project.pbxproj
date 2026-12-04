@@ -1373,7 +1373,6 @@
 				FB290CEA19B2C406004C83CF /* Sources */,
 				FB290CEB19B2C406004C83CF /* Frameworks */,
 				FB290CEC19B2C406004C83CF /* Resources */,
-				E7A600000000000000000001 /* Embed ET Payload */,
 			);
 			buildRules = (
 			);
@@ -1497,28 +1496,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		E7A600000000000000000001 /* Embed ET Payload */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/Integrations/EasyTier/Scripts/embed-core-payload.sh",
-				"$(SRCROOT)/Integrations/EasyTier/Artifacts/VoidLinkEasyTier.xcframework",
-			);
-			name = "Embed ET Payload";
-			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/VoidLinkEasyTierPayload.framework",
-				"$(DERIVED_FILE_DIR)/easytier-payload-exports.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/bash;
-			shellScript = "bash \"$SRCROOT/Integrations/EasyTier/Scripts/embed-core-payload.sh\"\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		2A039E522F72892B00546768 /* Sources */ = {

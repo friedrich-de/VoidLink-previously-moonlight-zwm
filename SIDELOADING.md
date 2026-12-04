@@ -1,10 +1,33 @@
 # Unsigned iOS builds for Feather
 
-This unofficial package builds the public **VoidLink iOS** source from **Integration**, not the repository's README branch or an App Store binary. Initial upstream base: [4d49b495964d](https://github.com/The-Fried-Fish/VoidLink-previously-moonlight-zwm/commit/4d49b495964ddb59e5ea3f163852dac94fca389d).
+This unofficial package builds VoidLink iOS from the upstream **Integration**
+line, initially [4d49b495964d](https://github.com/The-Fried-Fish/VoidLink-previously-moonlight-zwm/commit/4d49b495964ddb59e5ea3f163852dac94fca389d).
 
-1. Fork the upstream repository with **Copy the default branch only** unchecked. In your fork, enable GitHub Actions and set the default branch to **Integration** so manual workflow dispatch is available.
-2. Apply this commit on **Integration**. That push runs **VoidLink unsigned IPA**. You can also run it from Actions. Download **voidlink-unsigned** from a successful run. It contains the IPA and checksum, plus the feed that would be used for a release.
-3. Before redistributing a release, verify and supply a public HTTPS link to the matching sources and patches for the native dependencies. In particular, see `Integrations/EasyTier/Artifacts/manifest.json`: the embedded EasyTier library was built from a patched commit and the integration directory alone does not include that patched Rust tree. The workflow checks link reachability, not source completeness. Once you have the matching source, dispatch the build with **publish** checked and provide the link. Releases are tied to the exact build commit and attach the IPA, feed, icon and checksums before going live.
-4. After the first successful publication, add `https://github.com/OWNER/REPO/releases/latest/download/feather.json` in Feather under **Sources**. For a build that has not been published, import the IPA directly. This IPA has no Apple provisioning profile or distribution signature: sign in Feather using your own valid certificate and profile before installing.
+- **EasyTier is not included.** The upstream branch bundled a prebuilt modified
+  Rust library. Its manifest identifies the patches, but we could not locate the
+  exact patched source to verify. This is a provenance decision, not a finding of
+  malicious behavior. Built-in EasyTier remote streaming is unavailable; direct
+  LAN discovery, pairing and streaming are intended to remain unchanged.
+- The iOS workflow copies source into a fresh tree without vendored executable
+  libraries. It compiles FFmpeg, SDL2, Opus and OpenSSL from the public revisions
+  pinned in [native-sources.tsv](BuildScripts/native-sources.tsv). FFmpeg retains
+  the AV1 configuration and internal headers used by this branch. Other Swift
+  packages and git submodules are pinned too. OpenSSL's binary Swift package is
+  removed from the temporary Xcode projects before resolution. Apple SDK and
+  Swift runtime files come from the GitHub Actions Xcode runner.
+- Fonts, artwork and serialized widget presets are still app resources, not code
+  libraries. The workflow checks the IPA's native executable inventory and
+  rejects any embedded EasyTier payload, OpenSSL framework, or unexpected
+  third-party executable. This is not a security certification or device test.
 
-The fork uses the distinct bundle ID `de.friedrich.voidlink.sideload` so it does not target the App Store install. Its version includes the Actions run number and attempt so Feather can distinguish updates. The app code and bundled dependencies retain their upstream licensing. This pipeline does not modify the shipping App Store app or include an Apple signing key.
+Run **VoidLink unsigned IPA** for the `Integration` branch in GitHub Actions.
+Download **voidlink-unsigned** to get the IPA, checksums and provenance reports.
+After a verified run, dispatch with **publish** enabled to publish the IPA,
+provenance reports and Feather feed in a tagged GitHub Release. Add
+`https://github.com/friedrich-de/VoidLink-previously-moonlight-zwm/releases/latest/download/feather.json`
+in Feather after the first publication, or import the IPA directly.
+
+The bundle ID `de.friedrich.voidlink.sideload` is separate from the App Store app.
+Use your own valid certificate and profile in Feather. No Apple signing keys
+are used by the build. Dependency license notices and source references are
+included inside the IPA; the build scripts are in this repository.

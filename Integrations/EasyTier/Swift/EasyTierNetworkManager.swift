@@ -25,6 +25,7 @@ struct EasyTierNetworkProfile: Codable {
 /// are owned by the runtime, never stored as physical host addresses.
 @objc(EasyTierNetworkManager) final class EasyTierNetworkManager: NSObject {
     @objc static let shared = EasyTierNetworkManager()
+    private static let integrationEnabled = false // This fork ships no EasyTier native payload.
     @objc static let changedNotification = "EasyTierNetworksChanged"
     @objc let discoveryProbeGate = DiscoveryProbeGate()
 
@@ -221,6 +222,7 @@ struct EasyTierNetworkProfile: Codable {
     }
 
     @objc(attachDiscovery:) func attachDiscovery(_ manager: DiscoveryManager) {
+        guard Self.integrationEnabled else { return }
         guard #available(iOS 15.0, *) else { return }
         queue.async {
             self.discovery = manager
@@ -330,6 +332,10 @@ struct EasyTierNetworkProfile: Codable {
         return rowsSnapshot
     }
     func importNetwork(toml: String, fileName: String?, completion: @escaping (String?) -> Void) {
+        guard Self.integrationEnabled else {
+            DispatchQueue.main.async { completion("EasyTier is not included in this build.") }
+            return
+        }
         guard #available(iOS 15.0, *) else {
             DispatchQueue.main.async { completion("ET requires iOS 15 or later.") }
             return
@@ -354,6 +360,10 @@ struct EasyTierNetworkProfile: Codable {
         }
     }
     func setEnabled(_ enabled: Bool, id: String, completion: @escaping (String?) -> Void) {
+        guard Self.integrationEnabled else {
+            DispatchQueue.main.async { completion("EasyTier is not included in this build.") }
+            return
+        }
         guard #available(iOS 15.0, *) else {
             DispatchQueue.main.async { completion("ET requires iOS 15 or later.") }
             return
@@ -445,6 +455,7 @@ struct EasyTierNetworkProfile: Codable {
         knownVirtualIPsByHost = addresses
     }
     private func poll() {
+        guard Self.integrationEnabled else { return }
         guard #available(iOS 15.0, *) else { return }
         // Finish releasing old listeners before starting a newly selected profile.
         guard stoppingNetworks.isEmpty else { notify(); return }

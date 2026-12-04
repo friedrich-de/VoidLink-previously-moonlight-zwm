@@ -1065,14 +1065,8 @@ static NSMutableSet* hostList;
     }];
 
 #if !TARGET_OS_TV
-    if (@available(iOS 15.0, *)) {
-        [alertController addAction:[UIAlertAction actionWithTitle:@"添加 ET 网络" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-            [EasyTierNetworksViewController presentFrom:self];
-        }]];
-    } else {
-        [alertController addAction:[UIAlertAction actionWithTitle:[LocalizationHelper localizedStringForKey:@"Cancel"]
-                                                         style:UIAlertActionStyleCancel handler:nil]];
-    }
+    [alertController addAction:[UIAlertAction actionWithTitle:[LocalizationHelper localizedStringForKey:@"Cancel"]
+                                                     style:UIAlertActionStyleCancel handler:nil]];
 #endif
 
     [alertController addAction:[UIAlertAction actionWithTitle:[LocalizationHelper localizedStringForKey:@"Ok"]

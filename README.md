@@ -1,3 +1,16 @@
+## Unofficial iOS sideload build
+
+This fork omits EasyTier. The upstream branch included a patched native library
+as a prebuilt binary, but the exact patched source could not be verified. That
+is not evidence of malicious code. Use normal Sunshine connections on your LAN;
+the built-in EasyTier connection option is not available in this build.
+
+The iOS build compiles FFmpeg, SDL2, Opus and OpenSSL from pinned public source
+instead of using VoidLink's checked-in archives or the OpenSSL package binary.
+See [build, provenance, and Feather instructions](SIDELOADING.md).
+
+---
+
 # VoidLink 已上架App Store.
 # VoidLink is available on App Store
 ### [https://apps.apple.com/app/voidlink/id6747717070](https://apps.apple.com/cn/app/voidlink/id6747717070)
