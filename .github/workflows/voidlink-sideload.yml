@@ -1,7 +1,7 @@
 name: VoidLink unsigned IPA
 on:
   push:
-    branches: [Integration]
+    branches: [Integration, dot/feather-candidate]
   workflow_dispatch:
     inputs:
       publish:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/Integration'
+    if: github.ref == 'refs/heads/Integration' || (github.ref == 'refs/heads/dot/feather-candidate' && github.event_name == 'push')
     runs-on: macos-26
     timeout-minutes: 65
     steps:
@@ -34,7 +34,7 @@ jobs:
           path: dist/
           if-no-files-found: error
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    if: github.ref == 'refs/heads/Integration' && github.event_name == 'workflow_dispatch' && inputs.publish
     needs: build
     runs-on: ubuntu-latest
     permissions:
